@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <title>Exercicis Alemany A1.2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f6f6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+        h1 { text-align: center; }
+        .question { margin-bottom: 20px; padding: 10px; }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background: #0080ff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover { background: #005fcc; }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            padding: 15px;
+            background: #e8ffe8;
+            border-left: 5px solid #3cb371;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Exercicis Alemany A1.2</h1>
+    <p>Nivell: A1.2 · Mode local · Sense Internet</p>
+
+    <div id="quiz"></div>
+    <button onclick="checkAnswers()">Corregir</button>
+    <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+    {
+        question: "1. Completa: Ich ______ aus Spanien.",
+        options: ["bist", "bin", "sind"],
+        answer: "bin"
+    },
+    {
+        question: "2. Tria la traducció correcta: 'Das Zimmer'",
+        options: ["la finestra", "l'habitació", "la taula"],
+        answer: "l'habitació"
+    },
+    {
+        question: "3. Quina frase és correcta?",
+        options: [
+            "Ich gehe ins Kino.",
+            "Ich gehe im Kino.",
+            "Ich gehe der Kino."
+        ],
+        answer: "Ich gehe ins Kino."
+    }
+];
+
+window.onload = function() {
+    let quizHTML = "";
+    questions.forEach((q, i) => {
+        quizHTML += `
+            <div class="question">
+                <p><strong>${q.question}</strong></p>
+                ${q.options.map(opt => `
+                    <label>
+                        <input type="radio" name="q${i}" value="${opt}"> ${opt}
+                    </label><br>`).join("")}
+            </div>
+        `;
+    });
+    document.getElementById("quiz").innerHTML = quizHTML;
+};
+
+function checkAnswers() {
+    let score = 0;
+    questions.forEach((q, i) => {
+        const radios = document.getElementsByName("q" + i);
+        radios.forEach(r => {
+            if (r.checked && r.value === q.answer) score++;
+        });
+    });
+    const result = document.getElementById("result");
+    result.style.display = "block";
+    result.innerHTML = `Puntuació: <strong>${score}/${questions.length}</strong>`;
+}
+</script>
+
+</body>
+</html>

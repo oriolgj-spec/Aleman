@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alemán A1.2 · 5 apartados · Offline</title>
+  <style>
+    :root{
+      --brand:#0a7cff; --ok:#22a06b; --bad:#d7263d; --bg:#f7f7fb; --card:#ffffff;
+    }
+    html,body{margin:0;padding:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#222}
+    .wrap{max-width:980px;margin:0 auto;padding:20px}
+    h1{margin:0 0 10px}
+    .subtitle{color:#555;margin:0 0 20px}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+    .tab-btn{border:1px solid #cfd7e6;background:#fff;padding:10px 12px;border-radius:10px;cursor:pointer}
+    .tab-btn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.06);padding:16px 14px;margin-bottom:16px}
+    .q{padding:10px 10px 8px;border-left:4px solid transparent;border-radius:8px;margin:8px 0}
+    .q.correct{border-left-color:var(--ok);background:#f1fff7}
+    .q.incorrect{border-left-color:var(--bad);background:#fff5f5}
+    .q-title{margin:0 0 10px;font-weight:600}
+    label{display:block;margin:4px 0;padding:6px 8px;border-radius:6px}
+    label.correct{background:#e9fbf2}
+    label.incorrect{background:#fde8eb}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    button{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+    button.secondary{background:#e9eef7;color:#19314b}
+    .score{font-weight:700;color:#0a3d62}
+    .per-question{font-size:.95em;color:#333;margin-top:6px}
+    .hidden{display:none}
+    .pill{display:inline-block;background:#eef5ff;border:1px solid #cfe0ff;color:#16437e;border-radius:999px;padding:2px 8px;font-size:.85em;margin-left:6px}
+    .footer{color:#666;margin-top:18px;font-size:.9em}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Alemán A1.2 — 5 apartados (20 preguntas c/u)</h1>
+    <p class="subtitle">Modo local (iPad, sin Internet). Marca tus respuestas y pulsa <strong>“Corregir apartado”</strong>. Verás <strong>aciertos/errores</strong> y la <strong>puntuación</strong> por apartado. Puedes <strong>reiniciar</strong> cada sección.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="animales">1) ANIMALES <span class="pill" id="badge-animales">0/20</span></button>
+      <button class="tab-btn" data-tab="meses">2) MESES y DÍAS <span class="pill" id="badge-meses">0/20</span></button>
+      <button class="tab-btn" data-tab="conjugaciones">3) PRESENTE (verbos) <span class="pill" id="badge-conjugaciones">0/20</span></button>
+      <button class="tab-btn" data-tab="posesivos">4) dein/deine · kein/keine <span class="pill" id="badge-posesivos">0/20</span></button>
+      <button class="tab-btn" data-tab="akkusativ">5) AKKUSATIV <span class="pill" id="badge-akkusativ">0/20</span></button>
+    </div>
+
+    <div id="sections"></div>
+
+    <div class="footer">Consejo: puedes añadir más preguntas editando este archivo y ampliando el <code>dataset</code>.</div>
+  </div>
+
+<script>
+// --- DATASET --------------------------------------------------------------
+const dataset = {
+  animales: [
+    {q:'Elige el artículo correcto para «Hund».',options:['der','die','das'],a:'der',exp:'«Hund» es masculino: der Hund.'},
+    {q:'Elige el artículo correcto para «Katze».',options:['der','die','das'],a:'die',exp:'«Katze» es femenino: die Katze.'},
+    {q:'Elige el artículo correcto para «Pferd».',options:['der','die','das'],a:'das',exp:'«Pferd» es neutro: das Pferd.'},
+    {q:'¿Qué animal es «die Maus»?',options:['ratón','perro','pájaro'],a:'ratón',exp:'die Maus = el ratón.'},
+    {q:'¿Qué significa «der Vogel»?',options:['pez','pájaro','conejo'],a:'pájaro',exp:'der Vogel = el pájaro.'},
+    {q:'Elige el artículo correcto para «Fisch».',options:['der','die','das'],a:'der',exp:'der Fisch.'},
+    {q:'Elige el artículo correcto para «Ente».',options:['der','die','das'],a:'die',exp:'die Ente.'},
+    {q:'Elige el artículo correcto para «Schaf».',options:['der','die','das'],a:'das',exp:'das Schaf.'},
+    {q:'Elige el artículo correcto para «Kuh».',options:['der','die','das'],a:'die',exp:'die Kuh.'},
+    {q:'Elige el artículo correcto para «Schwein».',options:['der','die','das'],a:'das',exp:'das Schwein.'},
+    {q:'¿Qué animal es «der Hase»?',options:['conejo','oso','zorro'],a:'conejo',exp:'der Hase = el conejo.'},
+    {q:'¿Qué animal es «der Bär»?',options:['gato','oso','tigre'],a:'oso',exp:'der Bär = el oso.'},
+    {q:'¿Qué animal es «der Löwe»?',options:['león','perro','pez'],a:'león',exp:'der Löwe = el león.'},
+    {q:'¿Qué animal es «der Fuchs»?',options:['zorro','gallo','cerdo'],a:'zorro',exp:'der Fuchs = el zorro.'},
+    {q:'Elige el artículo correcto para «Gans».',options:['der','die','das'],a:'die',exp:'die Gans.'},
+    {q:'Elige el artículo correcto para «Tiger».',options:['der','die','das'],a:'der',exp:'der Tiger.'},
+    {q:'Elige el artículo correcto para «Huhn».',options:['der','die','das'],a:'das',exp:'das Huhn.'},
+    {q:'¿Qué animal es «die Ziege»?',options:['cabra','oveja','gallina'],a:'cabra',exp:'die Ziege = la cabra.'},
+    {q:'¿Qué animal es «der Affe»?',options:['mono','pato','vaca'],a:'mono',exp:'der Affe = el mono.'},
+    {q:'¿Qué animal es «die Spinne»?',options:['araña','pez','caballo'],a:'araña',exp:'die Spinne = la araña.'}
+  ],
+  meses: [
+    {q:'¿Cómo se traduce «Januar»?',options:['enero','junio','julio'],a:'enero',exp:'Januar = enero.'},
+    {q:'¿Cómo se traduce «Februar»?',options:['febrero','abril','agosto'],a:'febrero',exp:'Februar = febrero.'},
+    {q:'¿Cómo se traduce «März»?',options:['marzo','mayo','marte'],a:'marzo',exp:'März = marzo.'},
+    {q:'¿Cómo se traduce «April»?',options:['abril','agosto','octubre'],a:'abril',exp:'April = abril.'},
+    {q:'¿Cómo se traduce «Mai»?',options:['mayo','marzo','junio'],a:'mayo',exp:'Mai = mayo.'},
+    {q:'¿Cómo se traduce «Juni»?',options:['junio','julio','enero'],a:'junio',exp:'Juni = junio.'},
+    {q:'¿Cómo se traduce «Juli»?',options:['julio','junio','enero'],a:'julio',exp:'Juli = julio.'},
+    {q:'¿Cómo se traduce «August»?',options:['agosto','abril','noviembre'],a:'agosto',exp:'August = agosto.'},
+    {q:'¿Cómo se traduce «September»?',options:['septiembre','octubre','diciembre'],a:'septiembre',exp:'September = septiembre.'},
+    {q:'¿Cómo se traduce «Oktober»?',options:['octubre','noviembre','enero'],a:'octubre',exp:'Oktober = octubre.'},
+    {q:'¿Cómo se traduce «November»?',options:['noviembre','octubre','enero'],a:'noviembre',exp:'November = noviembre.'},
+    {q:'¿Cómo se traduce «Dezember»?',options:['diciembre','septiembre','febrero'],a:'diciembre',exp:'Dezember = diciembre.'},
+    {q:'«Montag» significa…',options:['lunes','martes','domingo'],a:'lunes',exp:'Montag = lunes.'},
+    {q:'«Dienstag» significa…',options:['martes','miércoles','jueves'],a:'martes',exp:'Dienstag = martes.'},
+    {q:'«Mittwoch» significa…',options:['miércoles','viernes','sábado'],a:'miércoles',exp:'Mittwoch = miércoles.'},
+    {q:'«Donnerstag» significa…',options:['jueves','martes','domingo'],a:'jueves',exp:'Donnerstag = jueves.'},
+    {q:'«Freitag» significa…',options:['viernes','sábado','lunes'],a:'viernes',exp:'Freitag = viernes.'},
+    {q:'«Samstag» significa…',options:['sábado','domingo','lunes'],a:'sábado',exp:'Samstag = sábado.'},
+    {q:'«Sonntag» significa…',options:['domingo','viernes','martes'],a:'domingo',exp:'Sonntag = domingo.'},
+    {q:'¿Qué día viene después de «Mittwoch»?',options:['Donnerstag','Dienstag','Freitag'],a:'Donnerstag',exp:'Después de miércoles (Mittwoch) viene jueves (Donnerstag).'}
+  ],
+  conjugaciones: [
+    {q:'Ich ___ Arzt. (sein)',options:['bin','bist','ist'],a:'bin',exp:'Ich bin.'},
+    {q:'Du ___ müde. (sein)',options:['bist','bin','seid'],a:'bist',exp:'Du bist.'},
+    {q:'Er ___ aus Deutschland. (kommen)',options:['kommt','kommen','komme'],a:'kommt',exp:'Er kommt.'},
+    {q:'Wir ___ in Barcelona. (wohnen)',options:['wohnen','wohnt','wohnst'],a:'wohnen',exp:'Wir wohnen.'},
+    {q:'Ihr ___ Lehrer. (sein)',options:['seid','sind','bist'],a:'seid',exp:'Ihr seid.'},
+    {q:'Sie (ellos) ___ viel Zeit. (haben)',options:['haben','hat','hast'],a:'haben',exp:'Sie haben.'},
+    {q:'Ich ___ Kaffee. (trinken)',options:['trinke','trinkt','trinkst'],a:'trinke',exp:'Ich trinke.'},
+    {q:'Du ___ gut Deutsch. (sprechen)',options:['sprichst','spricht','spreche'],a:'sprichst',exp:'Du sprichst.'},
+    {q:'Er ___ in einer Schule. (arbeiten)',options:['arbeitet','arbeitest','arbeite'],a:'arbeitet',exp:'Er arbeitet.'},
+    {q:'Wir ___ heute viel. (lernen)',options:['lernen','lernt','lernst'],a:'lernen',exp:'Wir lernen.'},
+    {q:'Wie ___ du? (heißen)',options:['heißt','heiß','heiße'],a:'heißt',exp:'Wie heißt du?'},
+    {q:'Ich ___ Oriol. (heißen)',options:['heiße','heißt','heiß'],a:'heiße',exp:'Ich heiße …'},
+    {q:'Du ___ aus Spanien. (kommen)',options:['kommst','kommt','komme'],a:'kommst',exp:'Du kommst.'},
+    {q:'Er ___ einen Film. (sehen)',options:['sieht','siehst','sehen'],a:'sieht',exp:'Er sieht.'},
+    {q:'Wir ___ nach Hause. (gehen)',options:['gehen','geht','gehst'],a:'gehen',exp:'Wir gehen.'},
+    {q:'Ihr ___ ein Auto. (haben)',options:['habt','hat','haben'],a:'habt',exp:'Ihr habt.'},
+    {q:'Ich ___ ein Buch. (lesen)',options:['lese','liest','lesen'],a:'lese',exp:'Ich lese.'},
+    {q:'Du ___ gern Fahrrad. (fahren)',options:['fährst','fahrst','fährt'],a:'fährst',exp:'Du fährst.'},
+    {q:'Sie (ella) ___ müde. (sein)',options:['ist','bist','sind'],a:'ist',exp:'Sie ist.'},
+    {q:'Wir ___ Freunde. (sein)',options:['sind','seid','ist'],a:'sind',exp:'Wir sind.'}
+  ],
+  posesivos: [
+    {q:'___ Vater (tu padre)',options:['dein','deine'],a:'dein',exp:'Vater (masc.): dein Vater.'},
+    {q:'___ Mutter (tu madre)',options:['dein','deine'],a:'deine',exp:'Mutter (fem.): deine Mutter.'},
+    {q:'Ich habe ___ Auto. (ningún)',options:['kein','keine'],a:'kein',exp:'Auto (neutro): kein Auto.'},
+    {q:'Ich habe ___ Tasche. (ninguna)',options:['kein','keine'],a:'keine',exp:'Tasche (fem.): keine Tasche.'},
+    {q:'Ist das ___ Buch? (tu)',options:['dein','deine'],a:'dein',exp:'Buch (neutro): dein Buch.'},
+    {q:'Das es ___ Lampe. (tu)',options:['dein','deine'],a:'deine',exp:'Lampe (fem.): deine Lampe.'},
+    {q:'Wir haben ___ Kinder. (ningunos)',options:['kein','keine'],a:'keine',exp:'Plural: keine Kinder.'},
+    {q:'Er hat ___ Wohnung. (ninguna)',options:['kein','keine'],a:'keine',exp:'Wohnung (fem.): keine Wohnung.'},
+    {q:'Ist das ___ Hund? (tu)',options:['dein','deine'],a:'dein',exp:'Hund (masc.): dein Hund.'},
+    {q:'Ist das ___ Katze? (tu)',options:['dein','deine'],a:'deine',exp:'Katze (fem.): deine Katze.'},
+    {q:'Ich habe ___ Problem. (ningún)',options:['kein','keine'],a:'kein',exp:'Problem (neutro): kein Problem.'},
+    {q:'Ich habe ___ Uhr. (ninguna)',options:['kein','keine'],a:'keine',exp:'Uhr (fem.): keine Uhr.'},
+    {q:'Das ist nicht ___ Haus, ¿verdad? (tu)',options:['dein','deine'],a:'dein',exp:'Haus (neutro): dein Haus.'},
+    {q:'Sind das ___ Schuhe? (tus)',options:['dein','deine'],a:'deine',exp:'Plural: deine Schuhe.'},
+    {q:'Das ist ___ Zimmer. (no / ninguna)',options:['kein','keine'],a:'kein',exp:'Zimmer (neutro): kein Zimmer.'},
+    {q:'Das ist ___ Idee. (no / ninguna)',options:['kein','keine'],a:'keine',exp:'Idee (fem.): keine Idee.'},
+    {q:'Ist das ___ Foto? (tu)',options:['dein','deine'],a:'dein',exp:'Foto (neutro): dein Foto.'},
+    {q:'Ist das ___ Tasche? (tu)',options:['dein','deine'],a:'deine',exp:'Tasche (fem.): deine Tasche.'},
+    {q:'Wir haben ___ Zeit. (ninguna)',options:['kein','keine'],a:'keine',exp:'Zeit (fem.): keine Zeit.'},
+    {q:'Ich habe ___ Geld. (ninguno)',options:['kein','keine'],a:'kein',exp:'Geld (neutro): kein Geld.'}
+  ],
+  akkusativ: [
+    {q:'Ich kaufe ___ Apfel.',options:['einen','den','die'],a:'einen',exp:'Akkusativ masc. indef.: einen Apfel.'},
+    {q:'Er hat ___ Tisch.',options:['einen','eine','ein'],a:'einen',exp:'Akkusativ masc.: einen Tisch.'},
+    {q:'Wir sehen ___ Film.',options:['den','der','die'],a:'den',exp:'Akkusativ masc. definido: den Film.'},
+    {q:'Ich habe ___ Hund.',options:['einen','ein','eine'],a:'einen',exp:'Akkusativ masc.: einen Hund.'},
+    {q:'Sie trinkt ___ Wasser.',options:['das','den','einen'],a:'das',exp:'Neutro no cambia: das Wasser.'},
+    {q:'Ich lese ___ Zeitung.',options:['die','den','das'],a:'die',exp:'Femenino no cambia: die Zeitung.'},
+    {q:'Wir brauchen ___ Stuhl.',options:['einen','eine','ein'],a:'einen',exp:'Akkusativ masc.: einen Stuhl.'},
+    {q:'Ich nehme ___ Kaffee.',options:['einen','eine','ein'],a:'einen',exp:'Akkusativ masc.: einen Kaffee.'},
+    {q:'Er besucht ___ Freundin.',options:['die','der','den'],a:'die',exp:'Femenino: die Freundin.'},
+    {q:'Ich suche ___ Schlüssel.',options:['den','der','das'],a:'den',exp:'Akkusativ masc.: den Schlüssel.'},
+    {q:'Wir kaufen ___ Brot.',options:['das','den','die'],a:'das',exp:'Neutro: das Brot.'},
+    {q:'Ich habe ___ Computer.',options:['einen','ein','eine'],a:'einen',exp:'Akkusativ masc.: einen Computer.'},
+    {q:'Sie hat ___ Kind.',options:['ein','einen','eine'],a:'ein',exp:'Neutro: ein Kind.'},
+    {q:'Er sieht ___ Lehrer.',options:['den','der','die'],a:'den',exp:'Akkusativ masc.: den Lehrer.'},
+    {q:'Ich brauche ___ Lampe.',options:['eine','einen','ein'],a:'eine',exp:'Femenino: eine Lampe.'},
+    {q:'Wir haben ___ Bücher.',options:['die','den','das'],a:'die',exp:'Plural definido: die Bücher.'},
+    {q:'Ich kaufe ___ Salat.',options:['den','der','die'],a:'den',exp:'Akkusativ masc.: den Salat.'},
+    {q:'Ich nehme ___ Tee.',options:['einen','eine','ein'],a:'einen',exp:'Akkusativ masc.: einen Tee.'},
+    {q:'Sie hat ___ Haus.',options:['ein','einen','eine'],a:'ein',exp:'Neutro: ein Haus.'},
+    {q:'Er kauft ___ Blumen.',options:['die','den','das'],a:'die',exp:'Plural definido: die Blumen.'}
+  ]
+};
+
+// --- RENDER --------------------------------------------------------------
+const sectionsRoot = document.getElementById('sections');
+const tabButtons = document.querySelectorAll('.tab-btn');
+const badges = {
+  animales: document.getElementById('badge-animales'),
+  meses: document.getElementById('badge-meses'),
+  conjugaciones: document.getElementById('badge-conjugaciones'),
+  posesivos: document.getElementById('badge-posesivos'),
+  akkusativ: document.getElementById('badge-akkusativ')
+};
+
+function renderAll(){
+  sectionsRoot.innerHTML = '';
+  Object.keys(dataset).forEach(key=>{
+    const secEl = document.createElement('section');
+    secEl.id = 'sec-'+key;
+    secEl.className = 'card';
+    secEl.style.display = key==='animales' ? 'block' : 'none';
+
+    const titleMap = {
+      animales: '1) ANIMALES (reconocimiento + género/artículo)',
+      meses: '2) MESES y DÍAS DE LA SEMANA',
+      conjugaciones: '3) CONJUGACIONES — Presente (A1)',
+      posesivos: '4) DEIN/DEINE · KEIN/KEINE',
+      akkusativ: '5) AKKUSATIV — 20 preguntas'
+    };
+
+    const head = document.createElement('div');
+    head.innerHTML = `<h2 style="margin:8px 0 6px">${titleMap[key]}</h2>
+      <p style="margin:0 0 10px;color:#555">Responde las 20 preguntas y pulsa <strong>Corregir apartado</strong>. Se mostrará qué está bien/mal y la puntuación del apartado.</p>`;
+    secEl.appendChild(head);
+
+    const list = document.createElement('div');
+    list.id = 'list-'+key;
+
+    dataset[key].forEach((item, i)=>{
+      const qWrap = document.createElement('div');
+      qWrap.className = 'q';
+      qWrap.id = `${key}-q-${i}`;
+      const opts = item.options.map((opt,idx)=>{
+        const name = `${key}_${i}`;
+        const id = `${name}_${idx}`;
+        return `<label for="${id}"><input type="radio" id="${id}" name="${name}" value="${opt}"> ${opt}</label>`;
+      }).join('');
+      qWrap.innerHTML = `<div class="q-title"><strong>${i+1}.</strong> ${item.q}</div>${opts}<div class="per-question hidden" id="fb-${key}-${i}"></div>`;
+      list.appendChild(qWrap);
+    });
+
+    secEl.appendChild(list);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.innerHTML = `
+      <button onclick="checkSection('${key}')">Corregir apartado</button>
+      <button class="secondary" onclick="resetSection('${key}')">Reiniciar apartado</button>
+      <div class="score" id="score-${key}" style="margin-left:auto">Aciertos: 0/20</div>
+    `;
+    secEl.appendChild(actions);
+
+    sectionsRoot.appendChild(secEl);
+  });
+}
+
+renderAll();
+
+// --- LOGIC ---------------------------------------------------------------
+function checkSection(key){
+  const data = dataset[key];
+  let score = 0;
+  data.forEach((item,i)=>{
+    const name = `${key}_${i}`;
+    const inputs = document.querySelectorAll(`input[name='${name}']`);
+    let userAns = null; let checkedLabel = null;
+    inputs.forEach(inp=>{ if(inp.checked){ userAns = inp.value; checkedLabel = inp.parentElement; } });
+
+    const qEl = document.getElementById(`${key}-q-${i}`);
+    const fb = document.getElementById(`fb-${key}-${i}`);
+
+    // clear old styles
+    qEl.classList.remove('correct','incorrect');
+    inputs.forEach(inp=> inp.parentElement.classList.remove('correct','incorrect'));
+
+    if(userAns === item.a){
+      score++; qEl.classList.add('correct');
+      if(checkedLabel) checkedLabel.classList.add('correct');
+      fb.textContent = '✔ Correcto';
+      fb.classList.remove('hidden');
+    } else {
+      qEl.classList.add('incorrect');
+      if(checkedLabel) checkedLabel.classList.add('incorrect');
+      fb.innerHTML = `✘ Incorrecto. Respuesta correcta: <strong>${item.a}</strong>. <span style="color:#555">${item.exp||''}</span>`;
+      fb.classList.remove('hidden');
+    }
+  });
+  document.getElementById(`score-${key}`).textContent = `Aciertos: ${score}/20`;
+  if(badges[key]) badges[key].textContent = `${score}/20`;
+}
+
+function resetSection(key){
+  const data = dataset[key];
+  data.forEach((item,i)=>{
+    const name = `${key}_${i}`;
+    const inputs = document.querySelectorAll(`input[name='${name}']`);
+    inputs.forEach(inp=>{ inp.checked = false; inp.parentElement.classList.remove('correct','incorrect'); });
+    const qEl = document.getElementById(`${key}-q-${i}`);
+    qEl.classList.remove('correct','incorrect');
+    const fb = document.getElementById(`fb-${key}-${i}`);
+    fb.classList.add('hidden');
+    fb.textContent = '';
+    fb.innerHTML = '';
+  });
+  document.getElementById(`score-${key}`).textContent = 'Aciertos: 0/20';
+  if(badges[key]) badges[key].textContent = '0/20';
+}
+
+// Tabs
+function activateTab(key){
+  document.querySelectorAll('section.card').forEach(sec=>sec.style.display='none');
+  const el = document.getElementById('sec-'+key);
+  if(el) el.style.display = 'block';
+  tabButtons.forEach(b=>b.classList.remove('active'));
+  const btn = Array.from(tabButtons).find(b=>b.dataset.tab===key);
+  if(btn) btn.classList.add('active');
+}
+
+tabButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=> activateTab(btn.dataset.tab));
+});
+
+</script>
+</body>
+</html>
